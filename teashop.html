@@ -2,18 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Eradok's Tea Shop</title>
 <style>
 :root{--bg:#1a120c;--ink:#f6ead8;--accent:#e2552d}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1a120c;--ink:#f6ead8}}
 :root[data-theme="dark"]{--bg:#1a120c;--ink:#f6ead8}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
 #c{display:block;width:100vw;height:100vh;touch-action:none}
 .bar{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;pointer-events:none}
-.bar a{pointer-events:auto;color:var(--ink);text-decoration:none;font-weight:700;background:rgba(0,0,0,.45);padding:8px 12px;border-radius:10px;font-size:14px}
-.hint{position:fixed;bottom:14px;left:0;right:0;text-align:center;font-size:13px;opacity:.8;pointer-events:none;padding:0 16px}
-#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.bar a{pointer-events:auto;color:var(--ink);text-decoration:none;font-weight:700;background:rgba(0,0,0,.5);padding:8px 12px;border-radius:10px;font-size:14px}
+.hint{position:fixed;bottom:14px;left:0;right:0;text-align:center;font-size:13px;opacity:.85;pointer-events:none;padding:0 16px;text-shadow:0 1px 3px #000}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--bg)}
+#cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;opacity:.8;box-shadow:0 0 3px #000;display:none;pointer-events:none}
+#cross.on{width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--accent)}
+#stand{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);display:none;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:700;font-size:16px}
+#joy{position:fixed;left:24px;bottom:56px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);display:none;touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
+#enter{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+#enter div{background:#2a1a10;border:2px solid #d9b07a;border-radius:16px;padding:22px 26px;max-width:340px;text-align:center;line-height:1.5}
+#enter b{display:block;font-size:22px;margin-bottom:8px}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -22,14 +30,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 <body>
 <div id="loading">Brewing the tea shop…</div>
 <canvas id="c"></canvas>
+<div id="cross"></div>
 <div class="bar"><a href="index.html">← Eradok Games</a><a href="devlog.html">Plain site</a></div>
-<div class="hint">Drag to look around · Scroll or pinch to zoom · Tap anything glowing</div>
+<div class="hint" id="hint"></div>
+<button id="stand">Stand up</button>
+<div id="joy"><div id="knob"></div></div>
+<div id="enter"><div><b>Eradok's Tea House</b>Click to walk in.<br>WASD or arrows to move, mouse to look.<br>Click anything glowing to open it, click a stool to sit.<br>Esc frees the mouse.</div></div>
 
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-// ---------- Content: edit here ----------
+// =====================================================================
+// CONTENT: edit text and links here.
+// =====================================================================
 const ITEMS = {
   games: [
     { title:'Chess Arena', tag:'Multiplayer strategy', color:'#8a4fd1',
@@ -65,78 +81,59 @@ const ITEMS = {
       buttons:[{label:'Open full post',href:'post-water.html'}] },
   ],
   about: { title:'About Eradok', tag:'Indie dev · Godot 4', color:'#5a3a22',
-      body:'I build games and small tools in Godot 4, in GDScript and C#. Pull up a chair, have some tea, and look around.\n\nEverything in this shop links to the real thing: games, downloads and devlogs.',
+      body:'I build games and small tools in Godot 4, in GDScript and C#. Pull up a stool, have some tea, and look around.\n\nEverything in this shop links to the real thing: games, downloads and devlogs.',
       buttons:[{label:'About page',href:'about.html'},{label:'All posts',href:'devlog.html'}] },
 };
 
+// =====================================================================
+// YOUR OWN SCENE: put a file named scene.glb next to this page.
+// If it exists it replaces the built-in shop. Name objects in Blender:
+//   SPAWN            empty: where the player starts (facing its -Z)
+//   GAME_0..2        any object: opens ITEMS.games[n]
+//   STORE_0..2       any object: opens ITEMS.store[n]
+//   POST_0..2        any object: opens ITEMS.posts[n]
+//   ABOUT            any object: opens ITEMS.about
+//   SEAT_<anything>  object or empty: click to sit here (faces its -Z)
+//   COL_<anything>   mesh: invisible wall/furniture the player can't walk through
+// Units are meters, Y up. Export as GLB (Draco or meshopt compression both work).
+// =====================================================================
+const SCENE_FILE = 'scene.glb';
+
 // ---------- Setup ----------
+const isTouch = matchMedia('(pointer: coarse)').matches;
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:!isTouch });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
+renderer.shadowMap.enabled = !isTouch;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#1a120c');
-scene.fog = new THREE.Fog('#1a120c', 9, 16);
-const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 50);
-camera.position.set(0, 1.7, 4.2);
+const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 80);
+camera.rotation.order = 'YXZ';
 scene.add(camera);
-const controls = new OrbitControls(camera, canvas);
-controls.target.set(0, 1.4, 0);
-controls.enablePan = false;
-controls.enableDamping = true;
-controls.minDistance = 1.2; controls.maxDistance = 5;
-controls.minPolarAngle = 0.9; controls.maxPolarAngle = 1.75;
-controls.minAzimuthAngle = -1.3; controls.maxAzimuthAngle = 1.3;
-
 scene.add(new THREE.HemisphereLight('#ffe7c4', '#3a2414', 0.7));
-const lamp = (x, z) => {
-  const l = new THREE.PointLight('#ffb86b', 18, 7, 1.6);
-  l.position.set(x, 3.3, z); l.castShadow = true; l.shadow.mapSize.set(512, 512);
-  scene.add(l);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color:'#ffd9a0' }));
-  bulb.position.copy(l.position); scene.add(bulb);
-  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.7), new THREE.MeshBasicMaterial({ color:'#222' }));
-  cord.position.set(x, 3.7, z); scene.add(cord);
-  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.2, 20, 1, true), new THREE.MeshStandardMaterial({ color:'#2f4a3a', side:THREE.DoubleSide }));
-  shade.position.set(x, 3.42, z); scene.add(shade);
-};
-lamp(-2, 0); lamp(2, 0); lamp(0, -2.2);
 
-const mat = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color:c, roughness:r });
-const box = (w, h, d, m, x, y, z, parent = scene) => {
-  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-  b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; parent.add(b); return b;
-};
+const clickables = [];
+const colliders = [];            // {minX,maxX,minZ,maxZ}
+let bounds = { minX:-4.95, maxX:4.95, minZ:-3.95, maxZ:4.45 };
+const player = { x:0, z:3.4, yaw:0, pitch:0, eye:1.6, seat:null };
+const RADIUS = 0.28, SPEED = 2.4, EYE_STAND = 1.6, EYE_SIT = 1.12;
 
-// Room
-const floorTex = (() => {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d');
-  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#6b4428' : '#5e3b22'; g.fillRect(0, i * 64, 512, 64);
-    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, i * 64, 512, 2); }
-  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); t.colorSpace = THREE.SRGBColorSpace; return t;
-})();
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 9), new THREE.MeshStandardMaterial({ map:floorTex, roughness:.9 }));
-floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-const wallM = mat('#c9a27a', .95), trimM = mat('#3d2616', .7);
-box(10, 4.2, .1, wallM, 0, 2.1, -4);         // back
-box(.1, 4.2, 9, wallM, -5, 2.1, 0);          // left
-box(.1, 4.2, 9, wallM, 5, 2.1, 0);           // right
-box(10, .1, 9, mat('#4a2e1b'), 0, 4.2, 0);   // ceiling
-box(10, 1, .12, mat('#7a5233'), 0, .5, -3.93); // wainscot
-box(.12, 1, 9, mat('#7a5233'), -4.93, .5, 0);
-box(.12, 1, 9, mat('#7a5233'), 4.93, .5, 0);
+function makeClickable(obj, data) {
+  obj.userData.item = data; clickables.push(obj);
+  obj.traverse(o => { o.userData.item = data; o.userData.root = obj; });
+}
+function addCollider(minX, maxX, minZ, maxZ) { colliders.push({ minX, maxX, minZ, maxZ }); }
+function boxCollider(x, z, w, d) { addCollider(x - w / 2, x + w / 2, z - d / 2, z + d / 2); }
 
-// ---------- Helpers: canvas text textures ----------
+// ---------- Canvas text helpers ----------
 function wrap(g, text, maxW) {
   const out = [];
   for (const para of text.split('\n')) {
     if (!para) { out.push(''); continue; }
     let line = '';
-    for (const w of para.split(' ')) {
-      const t = line ? line + ' ' + w : w;
-      if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
-    }
+    for (const w of para.split(' ')) { const t = line ? line + ' ' + w : w;
+      if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
     out.push(line);
   }
   return out;
@@ -150,147 +147,238 @@ function labelTex(text, sub, bg = '#2a1a10', fg = '#f6ead8', w = 512, h = 160) {
   if (sub) { g.font = '500 30px system-ui, sans-serif'; g.globalAlpha = .8; g.fillText(sub, w / 2, h * .72, w - 30); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-function sign(text, sub, x, y, z, ry = 0, scale = 1, bg) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6 * scale, .5 * scale), new THREE.MeshBasicMaterial({ map:labelTex(text, sub, bg), transparent:true }));
-  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m;
-}
 
-// ---------- Clickable items ----------
-const clickables = [];
-function makeClickable(mesh, data) {
-  mesh.userData.item = data; clickables.push(mesh);
-  mesh.traverse(o => { if (o.isMesh) { o.userData.item = data; o.userData.root = mesh; } });
-}
+// =====================================================================
+// Built-in shop (used when there's no scene.glb)
+// =====================================================================
+function buildBuiltin() {
+  const root = new THREE.Group(); scene.add(root);
+  const mat = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color:c, roughness:r });
+  const box = (w, h, d, m, x, y, z, parent = root) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; parent.add(b); return b; };
+  const sign = (text, sub, x, y, z, ry = 0, scale = 1, bg) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6 * scale, .5 * scale), new THREE.MeshBasicMaterial({ map:labelTex(text, sub, bg), transparent:true }));
+    m.position.set(x, y, z); m.rotation.y = ry; root.add(m); return m; };
 
-// Shop sign
-sign("Eradok's Tea House", 'Games · Downloads · Devlogs', 0, 3.4, -3.93, 0, 2.2, '#2f4a3a');
+  scene.fog = new THREE.Fog('#1a120c', 9, 18);
+  const lamp = (x, z) => {
+    const l = new THREE.PointLight('#ffb86b', 18, 8, 1.6);
+    l.position.set(x, 3.3, z); l.castShadow = true; l.shadow.mapSize.set(512, 512); root.add(l);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color:'#ffd9a0' })); bulb.position.copy(l.position); root.add(bulb);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.7), new THREE.MeshBasicMaterial({ color:'#222' })); cord.position.set(x, 3.7, z); root.add(cord);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.2, 20, 1, true), new THREE.MeshStandardMaterial({ color:'#2f4a3a', side:THREE.DoubleSide })); shade.position.set(x, 3.42, z); root.add(shade);
+  };
+  lamp(-2, 0); lamp(2, 0); lamp(0, -2.2); lamp(0, 2.8);
 
-// Counter (center) with teapot + cups
-const counter = new THREE.Group(); scene.add(counter);
-box(3.4, 1.05, .9, mat('#6b4428', .6), 0, .525, -.6, counter);
-box(3.6, .08, 1.05, mat('#3d2616', .4), 0, 1.09, -.6, counter);
-const teapot = new THREE.Group();
-const potM = mat('#e2552d', .35);
-const body = new THREE.Mesh(new THREE.SphereGeometry(.2, 24, 18), potM); body.scale.y = .8; teapot.add(body);
-const lid = new THREE.Mesh(new THREE.SphereGeometry(.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), potM); lid.position.y = .14; teapot.add(lid);
-const knob = new THREE.Mesh(new THREE.SphereGeometry(.03), potM); knob.position.y = .25; teapot.add(knob);
-const spout = new THREE.Mesh(new THREE.CylinderGeometry(.025, .045, .25), potM); spout.position.set(.24, .05, 0); spout.rotation.z = -1; teapot.add(spout);
-const handle = new THREE.Mesh(new THREE.TorusGeometry(.09, .02, 8, 20, Math.PI), potM); handle.position.set(-.2, .03, 0); handle.rotation.z = Math.PI / 2; teapot.add(handle);
-teapot.position.set(-.6, 1.29, -.6); teapot.traverse(o => o.castShadow = true); scene.add(teapot);
-makeClickable(teapot, ITEMS.about);
-for (let i = 0; i < 3; i++) {
-  const cup = new THREE.Mesh(new THREE.CylinderGeometry(.07, .05, .1, 20), mat('#f3ece0', .4));
-  cup.position.set(.2 + i * .3, 1.18, -.5); cup.castShadow = true; scene.add(cup);
-  const tea = new THREE.Mesh(new THREE.CircleGeometry(.062, 20), mat('#8a4b1c', .2));
-  tea.rotation.x = -Math.PI / 2; tea.position.set(.2 + i * .3, 1.225, -.5); scene.add(tea);
-}
-sign('Ask the teapot', 'about the shop', -.6, 1.75, -.6, 0, .55);
+  // Room
+  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const fg = cv.getContext('2d');
+  for (let i = 0; i < 8; i++) { fg.fillStyle = i % 2 ? '#6b4428' : '#5e3b22'; fg.fillRect(0, i * 64, 512, 64); fg.fillStyle = 'rgba(0,0,0,.25)'; fg.fillRect(0, i * 64, 512, 2); }
+  const ft = new THREE.CanvasTexture(cv); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(3, 3); ft.colorSpace = THREE.SRGBColorSpace;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 9), new THREE.MeshStandardMaterial({ map:ft, roughness:.9 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.z = .25; floor.receiveShadow = true; root.add(floor);
+  const wallM = mat('#c9a27a', .95), wain = mat('#7a5233');
+  box(10, 4.2, .1, wallM, 0, 2.1, -4); box(10, 4.2, .1, wallM, 0, 2.1, 4.75);
+  box(.1, 4.2, 9, wallM, -5, 2.1, .25); box(.1, 4.2, 9, wallM, 5, 2.1, .25);
+  box(10, .1, 9, mat('#4a2e1b'), 0, 4.2, .25);
+  box(10, 1, .12, wain, 0, .5, -3.93); box(10, 1, .12, wain, 0, .5, 4.68);
+  box(.12, 1, 9, wain, -4.93, .5, .25); box(.12, 1, 9, wain, 4.93, .5, .25);
+  // Front door
+  box(1.2, 2.3, .08, mat('#3d2616', .6), 0, 1.15, 4.68);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.05), mat('#c9a050', .3)); knob.position.set(.42, 1.1, 4.62); root.add(knob);
+  sign('Thanks for visiting!', 'Back to the site →', 0, 2.65, 4.66, Math.PI, .9);
+  const doorHit = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.3, .1), new THREE.MeshBasicMaterial({ visible:false }));
+  doorHit.position.set(0, 1.15, 4.6); root.add(doorHit);
+  makeClickable(doorHit, { title:'Leave the shop', tag:'Exit', color:'#3d2616', body:'Head back to the regular Eradok Games site?', buttons:[{label:'Go to the site',href:'index.html'}] });
+  bounds = { minX:-4.95, maxX:4.95, minZ:-3.95, maxZ:4.7 };
 
-// Back-left shelf: games (game boxes)
-const shelfM = mat('#4a2e1b', .7);
-function shelf(x, z, ry, w) {
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
-  for (const y of [1.2, 1.9]) box(w, .06, .45, shelfM, 0, y, 0, g);
-  box(.06, 1.2, .45, shelfM, -w / 2, 1.6, 0, g); box(.06, 1.2, .45, shelfM, w / 2, 1.6, 0, g);
-  return g;
-}
-const gShelf = shelf(-2.9, -3.65, 0, 2.6);
-sign('Games', 'tap a box to play', -2.9, 2.55, -3.9, 0, .9);
-ITEMS.games.forEach((it, i) => {
-  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 360; const g = cv.getContext('2d');
-  const grd = g.createLinearGradient(0, 0, 256, 360); grd.addColorStop(0, it.color); grd.addColorStop(1, '#111');
-  g.fillStyle = grd; g.fillRect(0, 0, 256, 360); g.fillStyle = '#fff'; g.textAlign = 'center';
-  g.font = '800 34px system-ui'; wrap(g, it.title, 220).forEach((l, k) => g.fillText(l, 128, 150 + k * 40));
-  g.font = '500 18px system-ui'; g.fillText(it.tag, 128, 320, 230);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-  const side = mat('#1a1a1a', .5), front = new THREE.MeshStandardMaterial({ map:t, roughness:.4 });
-  const b = new THREE.Mesh(new THREE.BoxGeometry(.45, .62, .1), [side, side, side, side, front, side]);
-  b.position.set(-.8 + i * .8, 1.54, .05); b.rotation.y = (i - 1) * .12; b.castShadow = true; gShelf.add(b);
-  makeClickable(b, it);
-});
+  sign("Eradok's Tea House", 'Games · Downloads · Devlogs', 0, 3.4, -3.93, 0, 2.2, '#2f4a3a');
 
-// Back-right shelf: store (tea tins)
-const sShelf = shelf(2.9, -3.65, 0, 2.6);
-sign('Shop', 'tins to buy & download', 2.9, 2.55, -3.9, 0, .9);
-ITEMS.store.forEach((it, i) => {
-  const tin = new THREE.Group();
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g = cv.getContext('2d');
-  g.fillStyle = it.color; g.fillRect(0, 0, 512, 256); g.fillStyle = '#fff8ec'; g.fillRect(0, 70, 512, 116);
-  g.fillStyle = '#2a1a10'; g.textAlign = 'center'; g.font = '800 34px system-ui'; g.fillText(it.title, 128, 130, 240);
-  g.font = '500 20px system-ui'; g.fillText(it.tag, 128, 165, 240);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.offset.x = .25;
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, .45, 32), new THREE.MeshStandardMaterial({ map:t, roughness:.3, metalness:.3 }));
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, .06, 32), mat('#c9a050', .3)); top.position.y = .25;
-  tin.add(c, top); tin.position.set(-.8 + i * .8, 1.46, 0); tin.rotation.y = -Math.PI / 2 + .3;
-  tin.traverse(o => o.castShadow = true); sShelf.add(tin); makeClickable(tin, it);
-});
-
-// Left wall bookcase: devlog books
-const bShelf = shelf(-4.65, -.6, Math.PI / 2, 2.4);
-sign('Devlog', 'tap a book to read', -4.9, 2.55, -.6, Math.PI / 2, .9);
-ITEMS.posts.forEach((it, i) => {
-  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 512; const g = cv.getContext('2d');
-  g.fillStyle = it.color; g.fillRect(0, 0, 128, 512); g.fillStyle = '#e8c88f'; g.fillRect(0, 30, 128, 6); g.fillRect(0, 476, 128, 6);
-  g.save(); g.translate(64, 256); g.rotate(-Math.PI / 2); g.fillStyle = '#f6ead8'; g.textAlign = 'center';
-  g.font = '700 26px Georgia, serif'; g.fillText(it.title.slice(0, 30) + (it.title.length > 30 ? '…' : ''), 0, 10, 420); g.restore();
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-  const cover = mat(it.color, .7), spine = new THREE.MeshStandardMaterial({ map:t, roughness:.7 }), pages = mat('#efe3c8');
-  const b = new THREE.Mesh(new THREE.BoxGeometry(.12, .55, .38), [cover, cover, pages, pages, spine, cover]);
-  b.rotation.y = 0; b.position.set(-.5 + i * .2, 1.51, .03); b.castShadow = true; bShelf.add(b); makeClickable(b, it);
-});
-// Decorative extra books
-for (let i = 0; i < 6; i++) box(.1, .4 + Math.random() * .12, .34, mat(['#5a3a22','#3a4a5a','#6a2e2e'][i % 3]), .2 + i * .13, 2.13, 0, bShelf);
-
-// Right wall: menu chalkboard listing everything
-const menu = (() => {
-  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 820; const g = cv.getContext('2d');
-  g.fillStyle = '#1f2a24'; g.fillRect(0, 0, 640, 820); g.strokeStyle = '#7a5233'; g.lineWidth = 24; g.strokeRect(0, 0, 640, 820);
-  g.fillStyle = '#f2efe6'; g.textAlign = 'center'; g.font = '700 54px Georgia, serif'; g.fillText("Today's Menu", 320, 90);
-  let y = 160; g.textAlign = 'left';
-  for (const [h, list] of [['Games', ITEMS.games], ['Shop', ITEMS.store], ['Devlog', ITEMS.posts]]) {
-    g.font = '700 36px Georgia, serif'; g.fillStyle = '#ffcf8a'; g.fillText(h, 50, y); y += 46;
-    g.font = '28px Georgia, serif'; g.fillStyle = '#f2efe6';
-    for (const it of list) { g.fillText('· ' + it.title, 70, y, 520); y += 40; }
-    y += 24;
+  // Counter + teapot + cups
+  box(3.4, 1.05, .9, mat('#6b4428', .6), 0, .525, -.6); box(3.6, .08, 1.05, mat('#3d2616', .4), 0, 1.09, -.6);
+  boxCollider(0, -.6, 3.6, 1.05);
+  const teapot = new THREE.Group(), potM = mat('#e2552d', .35);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(.2, 24, 18), potM); body.scale.y = .8; teapot.add(body);
+  const lid = new THREE.Mesh(new THREE.SphereGeometry(.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), potM); lid.position.y = .14; teapot.add(lid);
+  const pk = new THREE.Mesh(new THREE.SphereGeometry(.03), potM); pk.position.y = .25; teapot.add(pk);
+  const spout = new THREE.Mesh(new THREE.CylinderGeometry(.025, .045, .25), potM); spout.position.set(.24, .05, 0); spout.rotation.z = -1; teapot.add(spout);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(.09, .02, 8, 20, Math.PI), potM); handle.position.set(-.2, .03, 0); handle.rotation.z = Math.PI / 2; teapot.add(handle);
+  teapot.position.set(-.6, 1.29, -.6); teapot.traverse(o => o.castShadow = true); root.add(teapot);
+  makeClickable(teapot, ITEMS.about);
+  for (let i = 0; i < 3; i++) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(.07, .05, .1, 20), mat('#f3ece0', .4)); cup.position.set(.2 + i * .3, 1.18, -.5); cup.castShadow = true; root.add(cup);
+    const tea = new THREE.Mesh(new THREE.CircleGeometry(.062, 20), mat('#8a4b1c', .2)); tea.rotation.x = -Math.PI / 2; tea.position.set(.2 + i * .3, 1.225, -.5); root.add(tea);
   }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.05), new THREE.MeshStandardMaterial({ map:t, roughness:.9 }));
-  m.position.set(4.93, 2.1, -.8); m.rotation.y = -Math.PI / 2; scene.add(m); return m;
-})();
+  sign('Ask the teapot', 'about the shop', -.6, 1.75, -.6, 0, .55);
+  steamOrigin.set(-.28, 1.38, -.6);
 
-// Little tables + plant
-function table(x, z) {
-  box(.9, .05, .9, mat('#6b4428', .5), x, .75, z); box(.08, .75, .08, shelfM, x, .375, z);
-  for (const s of [-1, 1]) { box(.4, .05, .4, mat('#2f4a3a'), x + s * .7, .45, z); box(.06, .45, .06, shelfM, x + s * .7, .225, z); }
+  // Shelves
+  const shelfM = mat('#4a2e1b', .7);
+  function shelf(x, z, ry, w) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; root.add(g);
+    for (const y of [1.2, 1.9]) box(w, .06, .45, shelfM, 0, y, 0, g);
+    box(.06, 1.2, .45, shelfM, -w / 2, 1.6, 0, g); box(.06, 1.2, .45, shelfM, w / 2, 1.6, 0, g);
+    box(w, 1, .45, mat('#5a3a22', .8), 0, .5, 0, g);
+    return g;
+  }
+  const gShelf = shelf(-2.9, -3.65, 0, 2.6); boxCollider(-2.9, -3.65, 2.6, .5);
+  sign('Games', 'click a box to play', -2.9, 2.55, -3.9, 0, .9);
+  ITEMS.games.forEach((it, i) => {
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 360; const g = cv.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 256, 360); grd.addColorStop(0, it.color); grd.addColorStop(1, '#111');
+    g.fillStyle = grd; g.fillRect(0, 0, 256, 360); g.fillStyle = '#fff'; g.textAlign = 'center';
+    g.font = '800 34px system-ui'; wrap(g, it.title, 220).forEach((l, k) => g.fillText(l, 128, 150 + k * 40));
+    g.font = '500 18px system-ui'; g.fillText(it.tag, 128, 320, 230);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    const side = mat('#1a1a1a', .5), front = new THREE.MeshStandardMaterial({ map:t, roughness:.4 });
+    const b = new THREE.Mesh(new THREE.BoxGeometry(.45, .62, .1), [side, side, side, side, front, side]);
+    b.position.set(-.8 + i * .8, 1.54, .05); b.rotation.y = (i - 1) * .12; b.castShadow = true; gShelf.add(b);
+    makeClickable(b, it);
+  });
+
+  const sShelf = shelf(2.9, -3.65, 0, 2.6); boxCollider(2.9, -3.65, 2.6, .5);
+  sign('Shop', 'tins to buy & download', 2.9, 2.55, -3.9, 0, .9);
+  ITEMS.store.forEach((it, i) => {
+    const tin = new THREE.Group();
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g = cv.getContext('2d');
+    g.fillStyle = it.color; g.fillRect(0, 0, 512, 256); g.fillStyle = '#fff8ec'; g.fillRect(0, 70, 512, 116);
+    g.fillStyle = '#2a1a10'; g.textAlign = 'center'; g.font = '800 34px system-ui'; g.fillText(it.title, 128, 130, 240);
+    g.font = '500 20px system-ui'; g.fillText(it.tag, 128, 165, 240);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.offset.x = .25;
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, .45, 32), new THREE.MeshStandardMaterial({ map:t, roughness:.3, metalness:.3 }));
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, .06, 32), mat('#c9a050', .3)); top.position.y = .25;
+    tin.add(c, top); tin.position.set(-.8 + i * .8, 1.46, 0); tin.rotation.y = -Math.PI / 2 + .3;
+    tin.traverse(o => o.castShadow = true); sShelf.add(tin); makeClickable(tin, it);
+  });
+
+  const bShelf = shelf(-4.65, -.6, Math.PI / 2, 2.4); boxCollider(-4.65, -.6, .5, 2.4);
+  sign('Devlog', 'click a book to read', -4.9, 2.55, -.6, Math.PI / 2, .9);
+  ITEMS.posts.forEach((it, i) => {
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 512; const g = cv.getContext('2d');
+    g.fillStyle = it.color; g.fillRect(0, 0, 128, 512); g.fillStyle = '#e8c88f'; g.fillRect(0, 30, 128, 6); g.fillRect(0, 476, 128, 6);
+    g.save(); g.translate(64, 256); g.rotate(-Math.PI / 2); g.fillStyle = '#f6ead8'; g.textAlign = 'center';
+    g.font = '700 26px Georgia, serif'; g.fillText(it.title.slice(0, 30) + (it.title.length > 30 ? '…' : ''), 0, 10, 420); g.restore();
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    const cover = mat(it.color, .7), spine = new THREE.MeshStandardMaterial({ map:t, roughness:.7 }), pages = mat('#efe3c8');
+    const b = new THREE.Mesh(new THREE.BoxGeometry(.12, .55, .38), [cover, cover, pages, pages, spine, cover]);
+    b.position.set(-.5 + i * .2, 1.51, .03); b.castShadow = true; bShelf.add(b); makeClickable(b, it);
+  });
+  for (let i = 0; i < 6; i++) box(.1, .4 + (i % 3) * .05, .34, mat(['#5a3a22','#3a4a5a','#6a2e2e'][i % 3]), .2 + i * .13, 2.13, 0, bShelf);
+
+  // Menu chalkboard
+  {
+    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 820; const g = cv.getContext('2d');
+    g.fillStyle = '#1f2a24'; g.fillRect(0, 0, 640, 820); g.strokeStyle = '#7a5233'; g.lineWidth = 24; g.strokeRect(0, 0, 640, 820);
+    g.fillStyle = '#f2efe6'; g.textAlign = 'center'; g.font = '700 54px Georgia, serif'; g.fillText("Today's Menu", 320, 90);
+    let y = 160; g.textAlign = 'left';
+    for (const [h, list] of [['Games', ITEMS.games], ['Shop', ITEMS.store], ['Devlog', ITEMS.posts]]) {
+      g.font = '700 36px Georgia, serif'; g.fillStyle = '#ffcf8a'; g.fillText(h, 50, y); y += 46;
+      g.font = '28px Georgia, serif'; g.fillStyle = '#f2efe6';
+      for (const it of list) { g.fillText('· ' + it.title, 70, y, 520); y += 40; } y += 24;
+    }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.05), new THREE.MeshStandardMaterial({ map:t, roughness:.9 }));
+    m.position.set(4.93, 2.1, -.8); m.rotation.y = -Math.PI / 2; root.add(m);
+  }
+
+  // Tables + stools (stools are seats)
+  const stool = (x, z, faceX, faceZ, h = .45) => {
+    const s = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .06, 20), mat('#2f4a3a', .6)); top.position.y = h; top.castShadow = true;
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, h), shelfM); leg.position.y = h / 2;
+    s.add(top, leg); s.position.set(x, 0, z); root.add(s);
+    makeClickable(s, { seat:{ x, z, yaw:Math.atan2(-(faceX - x), -(faceZ - z)) } });
+  };
+  for (const tx of [-2.6, 2.6]) {
+    box(.9, .05, .9, mat('#6b4428', .5), tx, .75, 1.6); box(.08, .75, .08, shelfM, tx, .375, 1.6);
+    boxCollider(tx, 1.6, .9, .9);
+    stool(tx - .75, 1.6, tx, 1.6); stool(tx + .75, 1.6, tx, 1.6);
+  }
+  for (const sx of [-1, 0, 1]) stool(sx, .25, sx, -1, .75);   // bar stools at the counter
+
+  // Plant
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(.2, .15, .35, 16), mat('#a0522d')); pot.position.set(4.4, .175, -3.4); root.add(pot);
+  for (let i = 0; i < 9; i++) { const lf = new THREE.Mesh(new THREE.SphereGeometry(.18, 8, 6), mat('#3f7a3a')); lf.scale.set(.6, 1.4, .6);
+    const a = i / 9 * Math.PI * 2; lf.position.set(4.4 + Math.cos(a) * .15, .6 + (i % 3) * .1, -3.4 + Math.sin(a) * .15); lf.rotation.z = Math.cos(a) * .5; root.add(lf); }
+  boxCollider(4.4, -3.4, .5, .5);
+
+  player.x = 0; player.z = 3.6; player.yaw = 0;
 }
-table(-2.6, 1.6); table(2.6, 1.6);
-const pot = new THREE.Mesh(new THREE.CylinderGeometry(.2, .15, .35, 16), mat('#a0522d')); pot.position.set(4.4, .175, -3.4); scene.add(pot);
-for (let i = 0; i < 9; i++) { const lf = new THREE.Mesh(new THREE.SphereGeometry(.18, 8, 6), mat('#3f7a3a')); lf.scale.set(.6, 1.4, .6);
-  const a = i / 9 * Math.PI * 2; lf.position.set(4.4 + Math.cos(a) * .15, .6 + (i % 3) * .1, -3.4 + Math.sin(a) * .15); lf.rotation.z = Math.cos(a) * .5; scene.add(lf); }
 
-// Steam particles from teapot
+// =====================================================================
+// Custom GLB scene
+// =====================================================================
+async function tryLoadGLB() {
+  try { const r = await fetch(SCENE_FILE, { method:'HEAD' }); if (!r.ok) return false; } catch { return false; }
+  const loader = new GLTFLoader();
+  const draco = new DRACOLoader(); draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+  loader.setDRACOLoader(draco); loader.setMeshoptDecoder(MeshoptDecoder);
+  let gltf;
+  try { gltf = await loader.loadAsync(SCENE_FILE, e => { if (e.total) loadingEl.textContent = `Loading scene… ${Math.round(e.loaded / e.total * 100)}%`; }); }
+  catch (err) { console.warn('scene.glb failed, using built-in shop', err); return false; }
+  const root = gltf.scene; scene.add(root); root.updateMatrixWorld(true);
+  let hasLight = false, spawn = null; const b = new THREE.Box3();
+  const pick = (name) => {
+    const m = name.match(/^(GAME|STORE|POST)_(\d+)/i);
+    if (m) return ITEMS[{ game:'games', store:'store', post:'posts' }[m[1].toLowerCase()]][+m[2]];
+    if (/^ABOUT/i.test(name)) return ITEMS.about; return null;
+  };
+  const todo = [];
+  root.traverse(o => {
+    if (o.isLight) hasLight = true;
+    if (o.isMesh) { o.castShadow = o.receiveShadow = true; }
+    todo.push(o);
+  });
+  for (const o of todo) {
+    const name = o.name || '';
+    if (/^SPAWN/i.test(name)) spawn = o;
+    else if (/^COL_/i.test(name) && o.isMesh) { b.setFromObject(o); addCollider(b.min.x, b.max.x, b.min.z, b.max.z); o.visible = false; }
+    else if (/^SEAT/i.test(name)) {
+      const p = new THREE.Vector3(), q = new THREE.Quaternion(); o.getWorldPosition(p); o.getWorldQuaternion(q);
+      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q);
+      let target = o;
+      if (!o.isMesh && o.children.length === 0) {
+        target = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, .5, 12), new THREE.MeshBasicMaterial({ visible:false }));
+        target.position.set(p.x, p.y + .25, p.z); scene.add(target);
+      }
+      makeClickable(target, { seat:{ x:p.x, z:p.z, yaw:Math.atan2(-fwd.x, -fwd.z) } });
+    } else { const it = pick(name); if (it) makeClickable(o, it); }
+  }
+  b.setFromObject(root);
+  bounds = { minX:b.min.x + .05, maxX:b.max.x - .05, minZ:b.min.z + .05, maxZ:b.max.z - .05 };
+  if (spawn) {
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(); spawn.getWorldPosition(p); spawn.getWorldQuaternion(q);
+    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q);
+    player.x = p.x; player.z = p.z; player.yaw = Math.atan2(-fwd.x, -fwd.z);
+  } else { player.x = (b.min.x + b.max.x) / 2; player.z = (b.min.z + b.max.z) / 2; }
+  if (!hasLight) { const d = new THREE.DirectionalLight('#fff1dd', 1.5); d.position.set(3, 6, 2); scene.add(d); }
+  steamOrigin.set(9999, 0, 0);
+  return true;
+}
+
+// ---------- Steam ----------
+const steamOrigin = new THREE.Vector3();
 const steam = [];
 for (let i = 0; i < 10; i++) {
-  const s = new THREE.Mesh(new THREE.SphereGeometry(.04, 8, 6), new THREE.MeshBasicMaterial({ color:'#ffffff', transparent:true, opacity:.25 }));
-  s.userData.t = Math.random(); scene.add(s); steam.push(s);
+  const s = new THREE.Mesh(new THREE.SphereGeometry(.04, 8, 6), new THREE.MeshBasicMaterial({ color:'#fff', transparent:true, opacity:.25, depthWrite:false }));
+  s.userData.t = i / 10; scene.add(s); steam.push(s);
 }
 
-// ---------- 3D reading panel (attached to camera) ----------
+// =====================================================================
+// 3D reading panel (attached to camera)
+// =====================================================================
 const PW = 1024, PH = 1280;
 const pcv = document.createElement('canvas'); pcv.width = PW; pcv.height = PH;
 const pg = pcv.getContext('2d');
 const ptex = new THREE.CanvasTexture(pcv); ptex.colorSpace = THREE.SRGBColorSpace; ptex.anisotropy = 8;
 const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.5), new THREE.MeshBasicMaterial({ map:ptex, transparent:true, depthTest:false }));
 panel.renderOrder = 10; panel.position.set(0, 0, -1.6); panel.visible = false; camera.add(panel);
-let hotspots = [];
-
+let hotspots = [], popT = 1;
 function openPanel(it) {
   hotspots = [];
   pg.clearRect(0, 0, PW, PH);
   pg.fillStyle = '#f7eedc'; pg.beginPath(); pg.roundRect(10, 10, PW - 20, PH - 20, 40); pg.fill();
   pg.strokeStyle = it.color; pg.lineWidth = 16; pg.stroke();
-  pg.fillStyle = it.color; pg.fillRect(10, 10, PW - 20, 18);
-  // close
   pg.fillStyle = '#2a1a10'; pg.beginPath(); pg.arc(PW - 80, 80, 40, 0, Math.PI * 2); pg.fill();
   pg.fillStyle = '#f7eedc'; pg.font = '700 48px system-ui'; pg.textAlign = 'center'; pg.textBaseline = 'middle'; pg.fillText('×', PW - 80, 82);
   hotspots.push({ x:PW - 130, y:30, w:100, h:100, close:true });
@@ -300,7 +388,6 @@ function openPanel(it) {
   let y = 200; for (const l of wrap(pg, it.title, PW - 140)) { pg.fillText(l, 70, y); y += 72; }
   y += 20; pg.fillStyle = '#3a2a1c'; pg.font = '38px Georgia, serif';
   for (const l of wrap(pg, it.body, PW - 140)) { if (y > PH - 260) break; pg.fillText(l, 70, y); y += l ? 54 : 30; }
-  // buttons
   let bx = 70; const by = PH - 190;
   it.buttons.forEach((b, i) => {
     pg.font = '700 38px system-ui'; const w = pg.measureText(b.label).width + 80;
@@ -308,61 +395,180 @@ function openPanel(it) {
     pg.fillStyle = '#fff'; pg.textBaseline = 'middle'; pg.fillText(b.label, bx + 40, by + 52); pg.textBaseline = 'alphabetic';
     hotspots.push({ x:bx, y:by, w, h:100, href:b.href }); bx += w + 24;
   });
-  ptex.needsUpdate = true; panel.visible = true; fitPanel();
-  panel.scale.setScalar(.01); popT = 0;
+  ptex.needsUpdate = true; panel.visible = true; fitPanel(); popT = 0;
+  if (document.pointerLockElement) document.exitPointerLock();
 }
+function closePanel() { panel.visible = false; }
 function fitPanel() {
   const vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.6, vw = vh * camera.aspect;
   panel.userData.s = Math.min(1, (vh * .9) / 1.5, (vw * .94) / 1.2);
 }
-let popT = 1;
+function panelClick(rayc) {
+  const hit = rayc.intersectObject(panel)[0];
+  if (!hit) { closePanel(); return; }
+  const px = hit.uv.x * PW, py = (1 - hit.uv.y) * PH;
+  const h = hotspots.find(s => px >= s.x && px <= s.x + s.w && py >= s.y && py <= s.y + s.h);
+  if (!h) return;
+  if (h.close) closePanel();
+  else if (h.href && h.href !== '#') location.href = h.href;
+  else alert('This link is a placeholder. Add the real itch.io or Gumroad link in teashop.html.');
+}
 
-// ---------- Interaction ----------
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-let downAt = null, hovered = null;
-function setPtr(e) { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera); }
-canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
-canvas.addEventListener('pointerup', e => {
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8) return;
-  setPtr(e);
-  if (panel.visible) {
-    const hit = ray.intersectObject(panel)[0];
-    if (!hit) { panel.visible = false; return; }
-    const px = hit.uv.x * PW, py = (1 - hit.uv.y) * PH;
-    const h = hotspots.find(s => px >= s.x && px <= s.x + s.w && py >= s.y && py <= s.y + s.h);
-    if (!h) return;
-    if (h.close) panel.visible = false; else if (h.href && h.href !== '#') location.href = h.href; else alert('This link is a placeholder. Add the real itch.io or Gumroad link in teashop.html.');
-    return;
-  }
-  const hit = ray.intersectObjects(clickables, true)[0];
-  if (hit) openPanel(hit.object.userData.item);
-});
-canvas.addEventListener('pointermove', e => {
-  setPtr(e);
-  let root = null;
-  if (!panel.visible) { const hit = ray.intersectObjects(clickables, true)[0]; root = hit ? (hit.object.userData.root || hit.object) : null; }
-  else { const hit = ray.intersectObject(panel)[0]; canvas.style.cursor = hit ? 'pointer' : 'default'; }
-  if (root !== hovered) { hovered = root; if (!panel.visible) canvas.style.cursor = root ? 'pointer' : 'grab'; }
-});
-addEventListener('keydown', e => { if (e.key === 'Escape') panel.visible = false; });
+// =====================================================================
+// Sitting
+// =====================================================================
+const standBtn = document.getElementById('stand');
+function sit(seat) {
+  player.seat = { ...seat, fromX:player.x, fromZ:player.z };
+  player.x = seat.x; player.z = seat.z; player.yaw = seat.yaw; player.pitch = -.1;
+  standBtn.style.display = 'block';
+}
+function stand() {
+  if (!player.seat) return;
+  const s = player.seat; player.seat = null;
+  // step out the opposite way we were facing
+  const bx = s.x + Math.sin(s.yaw) * .6, bz = s.z + Math.cos(s.yaw) * .6;
+  if (!blocked(bx, bz)) { player.x = bx; player.z = bz; } else { player.x = s.fromX; player.z = s.fromZ; }
+  standBtn.style.display = 'none';
+}
+standBtn.addEventListener('click', e => { e.stopPropagation(); stand(); });
 
-// ---------- Loop ----------
+function activate(obj) {
+  const it = obj.userData.item; if (!it) return;
+  if (it.seat) sit(it.seat); else openPanel(it);
+}
+
+// =====================================================================
+// Movement + collision
+// =====================================================================
+function blocked(x, z) {
+  if (x < bounds.minX + RADIUS || x > bounds.maxX - RADIUS || z < bounds.minZ + RADIUS || z > bounds.maxZ - RADIUS) return true;
+  for (const c of colliders) if (x > c.minX - RADIUS && x < c.maxX + RADIUS && z > c.minZ - RADIUS && z < c.maxZ + RADIUS) return true;
+  return false;
+}
+function move(dx, dz) {
+  if (!dx && !dz) return;
+  if (player.seat) { stand(); return; }
+  if (!blocked(player.x + dx, player.z)) player.x += dx;
+  if (!blocked(player.x, player.z + dz)) player.z += dz;
+}
+const keys = {};
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Escape') closePanel();
+  if (e.code === 'KeyE' && document.pointerLockElement) centerClick();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+
+// =====================================================================
+// Input: desktop (pointer lock) and touch (joystick + drag look)
+// =====================================================================
+const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2();
+const cross = document.getElementById('cross'), enter = document.getElementById('enter'), hint = document.getElementById('hint');
+let hovered = null;
+function rayAt(clientX, clientY) { const r = canvas.getBoundingClientRect(); ptr.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera); return ray; }
+function rayCenter() { ptr.set(0, 0); ray.setFromCamera(ptr, camera); return ray; }
+function hitItem(rc) { const h = rc.intersectObjects(clickables, true)[0]; return h && h.distance < 6 ? (h.object.userData.root || h.object) : null; }
+function centerClick() { if (panel.visible) { panelClick(rayCenter()); return; } const o = hitItem(rayCenter()); if (o) activate(o); }
+
+if (!isTouch) {
+  hint.textContent = 'WASD / arrows to walk · mouse to look · click to open or sit · Esc frees the mouse';
+  enter.style.display = 'flex';
+  enter.addEventListener('click', () => canvas.requestPointerLock());
+  document.addEventListener('pointerlockchange', () => {
+    const locked = document.pointerLockElement === canvas;
+    cross.style.display = locked ? 'block' : 'none';
+    enter.style.display = locked || panel.visible ? 'none' : 'flex';
+  });
+  canvas.addEventListener('mousemove', e => {
+    if (document.pointerLockElement === canvas) {
+      player.yaw -= e.movementX * .0022;
+      player.pitch = THREE.MathUtils.clamp(player.pitch - e.movementY * .0022, -1.3, 1.3);
+    } else if (panel.visible) {
+      canvas.style.cursor = rayAt(e.clientX, e.clientY).intersectObject(panel)[0] ? 'pointer' : 'default';
+    }
+  });
+  canvas.addEventListener('click', e => {
+    if (document.pointerLockElement === canvas) { centerClick(); return; }
+    if (panel.visible) { panelClick(rayAt(e.clientX, e.clientY)); if (!panel.visible) canvas.requestPointerLock(); return; }
+    canvas.requestPointerLock();
+  });
+} else {
+  hint.textContent = 'Left stick to walk · drag to look · tap things to open or sit';
+  const joy = document.getElementById('joy'), knob = document.getElementById('knob');
+  joy.style.display = 'block';
+  let joyId = null, jx = 0, jy = 0; const JR = 45;
+  const joyMove = t => { const r = joy.getBoundingClientRect(); let dx = t.clientX - (r.left + 60), dy = t.clientY - (r.top + 60);
+    const l = Math.hypot(dx, dy); if (l > JR) { dx *= JR / l; dy *= JR / l; } jx = dx / JR; jy = dy / JR; knob.style.transform = `translate(${dx}px,${dy}px)`; };
+  joy.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; joyId = t.identifier; joyMove(t); }, { passive:false });
+  joy.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === joyId) joyMove(t); }, { passive:false });
+  const joyEnd = e => { for (const t of e.changedTouches) if (t.identifier === joyId) { joyId = null; jx = jy = 0; knob.style.transform = ''; } };
+  joy.addEventListener('touchend', joyEnd); joy.addEventListener('touchcancel', joyEnd);
+  window.joyInput = () => [jx, jy];
+
+  const looks = new Map();
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); for (const t of e.changedTouches) looks.set(t.identifier, { x:t.clientX, y:t.clientY, sx:t.clientX, sy:t.clientY, t:performance.now() }); }, { passive:false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault();
+    for (const t of e.changedTouches) { const l = looks.get(t.identifier); if (!l || panel.visible) continue;
+      player.yaw -= (t.clientX - l.x) * .005; player.pitch = THREE.MathUtils.clamp(player.pitch - (t.clientY - l.y) * .005, -1.3, 1.3);
+      l.x = t.clientX; l.y = t.clientY; } }, { passive:false });
+  canvas.addEventListener('touchend', e => {
+    for (const t of e.changedTouches) { const l = looks.get(t.identifier); looks.delete(t.identifier); if (!l) continue;
+      if (Math.hypot(t.clientX - l.sx, t.clientY - l.sy) < 10 && performance.now() - l.t < 400) {
+        const rc = rayAt(t.clientX, t.clientY);
+        if (panel.visible) panelClick(rc); else { const o = hitItem(rc); if (o) activate(o); }
+      } } });
+}
+
+// =====================================================================
+// Loop
+// =====================================================================
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
-  camera.aspect = w / h; camera.fov = w < h ? 75 : 60; camera.updateProjectionMatrix(); fitPanel();
+  camera.aspect = w / h; camera.fov = w < h ? 80 : 70; camera.updateProjectionMatrix(); fitPanel();
 }
 addEventListener('resize', resize); resize();
-const clock = new THREE.Clock();
-document.getElementById('loading').remove();
+
+const loadingEl = document.getElementById('loading');
+const custom = await tryLoadGLB();
+if (!custom) buildBuiltin();
+loadingEl.remove();
+
+const clock = new THREE.Clock(); let bob = 0;
 renderer.setAnimationLoop(() => {
-  const dt = clock.getDelta(), t = clock.elapsedTime;
-  controls.enabled = !panel.visible; controls.update();
-  clickables.forEach((c, i) => {
-    const glow = c === hovered ? 1 : 0;
-    c.scale.setScalar(THREE.MathUtils.lerp(c.scale.x, 1 + glow * .08, .2));
-  });
-  steam.forEach(s => { s.userData.t = (s.userData.t + dt * .35) % 1; const k = s.userData.t;
-    s.position.set(-.6 + .32 + Math.sin(k * 6 + t) * .05, 1.38 + k * .6, -.6); s.material.opacity = .3 * (1 - k); s.scale.setScalar(.6 + k * 1.5); });
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  // movement input
+  let f = 0, s = 0;
+  if (!panel.visible) {
+    if (keys.KeyW || keys.ArrowUp) f += 1; if (keys.KeyS || keys.ArrowDown) f -= 1;
+    if (keys.KeyD || keys.ArrowRight) s += 1; if (keys.KeyA || keys.ArrowLeft) s -= 1;
+    if (window.joyInput) { const [jx, jy] = window.joyInput(); f -= jy; s += jx; }
+  }
+  const len = Math.hypot(f, s);
+  if (len > .05) {
+    if (len > 1) { f /= len; s /= len; }
+    const sp = SPEED * dt * ((keys.ShiftLeft || keys.ShiftRight) ? 1.6 : 1);
+    const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+    move((-sin * f + cos * s) * sp, (-cos * f - sin * s) * sp);
+    bob += dt * 9;
+  }
+  const targetEye = player.seat ? EYE_SIT : EYE_STAND;
+  player.eye += (targetEye - player.eye) * Math.min(1, dt * 8);
+  camera.position.set(player.x, player.eye + (player.seat ? 0 : Math.sin(bob) * .025), player.z);
+  camera.rotation.set(player.pitch, player.yaw, 0);
+
+  // hover highlight (center on desktop when locked)
+  let h = null;
+  if (!panel.visible && document.pointerLockElement === canvas) h = hitItem(rayCenter());
+  if (h !== hovered) { hovered = h; cross.classList.toggle('on', !!h); }
+  for (const c of clickables) {
+    const base = c.userData.baseScale || (c.userData.baseScale = c.scale.clone());
+    const k = c === hovered ? 1.08 : 1; c.userData.k = THREE.MathUtils.lerp(c.userData.k || 1, k, .2);
+    c.scale.copy(base).multiplyScalar(c.userData.k);
+  }
+
+  steam.forEach(sm => { sm.userData.t = (sm.userData.t + dt * .35) % 1; const k = sm.userData.t;
+    sm.position.set(steamOrigin.x + Math.sin(k * 6 + t) * .05, steamOrigin.y + k * .6, steamOrigin.z); sm.material.opacity = .3 * (1 - k); sm.scale.setScalar(.6 + k * 1.5); });
   if (panel.visible) { popT = Math.min(1, popT + dt * 5); panel.scale.setScalar((panel.userData.s || 1) * (0.85 + 0.15 * popT)); }
   renderer.render(scene, camera);
 });
