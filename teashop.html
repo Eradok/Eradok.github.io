@@ -117,7 +117,7 @@ const clickables = [];
 const colliders = [];            // {minX,maxX,minZ,maxZ}
 let bounds = { minX:-4.95, maxX:4.95, minZ:-3.95, maxZ:4.45 };
 const player = { x:0, z:3.4, yaw:0, pitch:0, eye:1.6, seat:null };
-const RADIUS = 0.28, SPEED = 2.4, EYE_STAND = 1.6, EYE_SIT = 1.12;
+const RADIUS = 0.28, SPEED = 2.4, EYE_STAND = 1.6, SEAT_EYE = 0.8; // seated eye = seat top + SEAT_EYE
 
 function makeClickable(obj, data) {
   obj.userData.item = data; clickables.push(obj);
@@ -287,7 +287,7 @@ function buildBuiltin() {
     const top = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .06, 20), mat('#2f4a3a', .6)); top.position.y = h; top.castShadow = true;
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, h), shelfM); leg.position.y = h / 2;
     s.add(top, leg); s.position.set(x, 0, z); root.add(s);
-    makeClickable(s, { seat:{ x, z, yaw:Math.atan2(-(faceX - x), -(faceZ - z)) } });
+    makeClickable(s, { seat:{ x, z, eye:h + .03 + SEAT_EYE, yaw:Math.atan2(-(faceX - x), -(faceZ - z)) } });
   };
   for (const tx of [-2.6, 2.6]) {
     box(.9, .05, .9, mat('#6b4428', .5), tx, .75, 1.6); box(.08, .75, .08, shelfM, tx, .375, 1.6);
@@ -341,7 +341,8 @@ async function tryLoadGLB() {
         target = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, .5, 12), new THREE.MeshBasicMaterial({ visible:false }));
         target.position.set(p.x, p.y + .25, p.z); scene.add(target);
       }
-      makeClickable(target, { seat:{ x:p.x, z:p.z, yaw:Math.atan2(-fwd.x, -fwd.z) } });
+      let top = p.y; if (o.isMesh || o.children.length) top = new THREE.Box3().setFromObject(o).max.y;
+      makeClickable(target, { seat:{ x:p.x, z:p.z, eye:top + SEAT_EYE, yaw:Math.atan2(-fwd.x, -fwd.z) } });
     } else { const it = pick(name); if (it) makeClickable(o, it); }
   }
   b.setFromObject(root);
@@ -420,7 +421,7 @@ function panelClick(rayc) {
 const standBtn = document.getElementById('stand');
 function sit(seat) {
   player.seat = { ...seat, fromX:player.x, fromZ:player.z };
-  player.x = seat.x; player.z = seat.z; player.yaw = seat.yaw; player.pitch = -.1;
+  player.x = seat.x; player.z = seat.z; player.yaw = seat.yaw; player.pitch = 0;
   standBtn.style.display = 'block';
 }
 function stand() {
@@ -552,7 +553,7 @@ renderer.setAnimationLoop(() => {
     move((-sin * f + cos * s) * sp, (-cos * f - sin * s) * sp);
     bob += dt * 9;
   }
-  const targetEye = player.seat ? EYE_SIT : EYE_STAND;
+  const targetEye = player.seat ? (player.seat.eye || EYE_STAND - .45) : EYE_STAND;
   player.eye += (targetEye - player.eye) * Math.min(1, dt * 8);
   camera.position.set(player.x, player.eye + (player.seat ? 0 : Math.sin(bob) * .025), player.z);
   camera.rotation.set(player.pitch, player.yaw, 0);
