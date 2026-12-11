@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eradok Games</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#ffffff;--ink:#1b1a17;--muted:#5d5a52;--line:#e2ded4;--accent:#e2552d;--accent-ink:#ffffff;--chip:#efe9dc}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121214;--panel:#1b1b1f;--ink:#f1efe9;--muted:#a3a09a;--line:#2c2c32;--accent:#ff6a3d;--accent-ink:#121214;--chip:#26262c}}
+:root[data-theme="dark"]{--bg:#121214;--panel:#1b1b1f;--ink:#f1efe9;--muted:#a3a09a;--line:#2c2c32;--accent:#ff6a3d;--accent-ink:#121214;--chip:#26262c}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;overflow-x:hidden}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+</style>
+</head>
+<body>
+<header>
+  <div style="max-width:1040px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+    <a href="#top" style="font-weight:800;font-size:20px;letter-spacing:.5px;color:var(--ink);text-decoration:none">ERADOK<span style="color:var(--accent)">.</span>GAMES</a>
+    <nav style="display:flex;flex-wrap:wrap;gap:16px;font-size:15px">
+      <a href="#games" style="color:var(--muted);text-decoration:none">Games</a>
+      <a href="#store" style="color:var(--muted);text-decoration:none">Store</a>
+      <a href="devlog.html" style="color:var(--muted);text-decoration:none">Devlog</a>
+      <a href="about.html" style="color:var(--muted);text-decoration:none">About</a>
+    </nav>
+  </div>
+  <div id="top" style="max-width:1040px;margin:0 auto;padding:48px 16px 56px">
+    <p style="margin:0 0 8px;color:var(--accent);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1.5px">Indie games made in Godot</p>
+    <h1 style="margin:0 0 16px;font-size:clamp(34px,7vw,60px);line-height:1.05">Games, tools and devlogs from Eradok.</h1>
+    <p style="margin:0 0 28px;max-width:600px;color:var(--muted);font-size:18px">I build games and small utility tools in Godot 4. Play the demos, pick up something from the store, or follow along on the devlog.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px">
+      <a href="#games" style="background:var(--accent);color:var(--accent-ink);padding:12px 20px;border-radius:10px;font-weight:700;text-decoration:none">Play my games</a>
+      <a href="#store" style="border:1px solid var(--line);color:var(--ink);padding:12px 20px;border-radius:10px;font-weight:700;text-decoration:none">Visit the store</a>
+    </div>
+  </div>
+</header>
+
+<style>
+.sec{padding:48px 0;border-top:1px solid var(--line)}
+.sec h2{font-size:28px;margin:0 0 6px}
+.sec .lead{color:var(--muted);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#fff}
+.card .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{margin:0;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.chip{display:inline-block;background:var(--chip);color:var(--muted);font-size:12px;padding:3px 8px;border-radius:999px;margin-right:4px}
+.btn{margin-top:auto;display:inline-block;text-align:center;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.ph{color:var(--accent);font-weight:700}
+</style>
+<section id="games" class="sec">
+  <div class="wrap">
+    <h2>Games</h2>
+    <p class="lead">Playable in the browser or downloadable from itch.io.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="thumb" style="background:linear-gradient(135deg,#3b2f6b,#8a4fd1)">Chess Arena</div>
+        <div class="body">
+          <div><span class="chip">Multiplayer</span><span class="chip">Strategy</span></div>
+          <h3>Chess-style board battler</h3>
+          <p>Build your army in the shop, then take it online against friends or the bot.</p>
+          <a class="btn" href="game-chess.html">See the game</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb" style="background:linear-gradient(135deg,#0f5f4d,#27b58a)">Card Table</div>
+        <div class="body">
+          <div><span class="chip">3D</span><span class="chip">Cards</span></div>
+          <h3>3D card game</h3>
+          <p>Drag real 3D cards around the table, with tarot and standard decks.</p>
+          <a class="btn" href="game-cards.html">See the game</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb" style="background:linear-gradient(135deg,#1d4f8a,#4fa3e0)">Voxel World</div>
+        <div class="body">
+          <div><span class="chip">Procedural</span><span class="chip">WIP</span></div>
+          <h3>Voxel terrain generator</h3>
+          <p>Endless procedural terrain with water fill. Early build, feedback welcome.</p>
+          <a class="btn ghost" href="game-voxel.html">See the project</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.price{font-size:22px;font-weight:800;color:var(--ink)}
+.note{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:16px;margin-top:20px;color:var(--muted);font-size:14px}
+</style>
+<section id="store" class="sec">
+  <div class="wrap">
+    <h2>Store</h2>
+    <p class="lead">Every purchase is handled by itch.io or Gumroad, so your card details never touch this site.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="thumb" style="background:linear-gradient(135deg,#7a2e1a,#e2552d)">Full Game</div>
+        <div class="body">
+          <h3>Chess Arena: Supporter Edition</h3>
+          <p>Full game plus soundtrack and early access to updates.</p>
+          <div class="price"><span class="ph">$X.XX</span></div>
+          <a class="btn" href="#">Buy on itch.io</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb" style="background:linear-gradient(135deg,#4a4a52,#8c8c98)">Tool</div>
+        <div class="body">
+          <h3>Emoji Keyboard Overlay</h3>
+          <p>A floating emoji keyboard for Windows. Pay what you want.</p>
+          <div class="price"><span class="ph">$0+</span></div>
+          <a class="btn" href="#">Get it on Gumroad</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb" style="background:linear-gradient(135deg,#5b4a12,#d1a53a)">Assets</div>
+        <div class="body">
+          <h3>Godot starter pack</h3>
+          <p>Scripts and scenes from my projects, ready to drop into your own game.</p>
+          <div class="price"><span class="ph">$X.XX</span></div>
+          <a class="btn" href="#">Get it on Gumroad</a>
+        </div>
+      </div>
+    </div>
+    <div class="note">Setup note: the product names and prices above are placeholders. Swap each button's link for your itch.io page or Gumroad product link, or paste itch.io's "embed widget" code in place of a card.</div>
+  </div>
+</section>
+
+<style>
+.post{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
+.post .date{font-size:13px;color:var(--muted);margin:0 0 4px}
+.post h3{margin:0 0 8px;font-size:20px}
+.post p{margin:0 0 10px;color:var(--muted)}
+</style>
+<section id="blog" class="sec">
+  <div class="wrap">
+    <h2>Devlog</h2>
+    <p class="lead">Notes on what I'm building and what broke along the way.</p>
+    <article class="post">
+      <p class="date">December 2026</p>
+      <h3>Adding a shop phase to the chess game</h3>
+      <p>How players buy and place pieces before a match, and keeping it in sync over the network.</p>
+      <a href="post-shop.html">Read more</a>
+    </article>
+    <article class="post">
+      <p class="date">November 2026</p>
+      <h3>Dragging cards in 3D without the jitter</h3>
+      <p>Raycasting to a table plane and smoothing the drag so cards feel physical.</p>
+      <a href="post-cards.html">Read more</a>
+    </article>
+    <article class="post">
+      <p class="date">October 2026</p>
+      <h3>Filling voxel lakes with water</h3>
+      <p>A flood fill pass on top of procedural terrain, and where it went wrong first.</p>
+      <a href="post-water.html">Read more</a>
+    </article>
+    <a href="devlog.html">See all posts</a>
+  </div>
+</section>
+
+<style>
+.socials{display:flex;flex-wrap:wrap;gap:12px}
+.social{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;color:var(--ink);font-weight:700;text-decoration:none}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:14px}
+</style>
+<section id="socials" class="sec">
+  <div class="wrap">
+    <h2>Find me online</h2>
+    <p class="lead">Follow for devlogs, builds and release news.</p>
+    <div class="socials">
+      <a class="social" href="#">itch.io</a>
+      <a class="social" href="#">YouTube</a>
+      <a class="social" href="#">X / Twitter</a>
+      <a class="social" href="#">Bluesky</a>
+      <a class="social" href="#">Discord</a>
+      <a class="social" href="#">GitHub</a>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="wrap">© 2026 Eradok Games. Payments handled securely by itch.io and Gumroad.</div>
+</footer>
+</body>
+</html>

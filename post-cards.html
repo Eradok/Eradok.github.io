@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>3D Cards Devlog</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="top"><a class="logo" href="index.html">ERADOK<span>.</span>GAMES</a><nav><a href="index.html#games">Games</a><a href="index.html#store">Store</a><a href="devlog.html">Devlog</a><a href="about.html">About</a></nav></header>
+<main class="wrap">
+  <h1>Dragging cards in 3D without the jitter</h1>
+  <p class="meta">November 2026 · <a href="game-cards.html">Card Table</a></p>
+  <p><span class="ph">[Draft post: replace with your own words.]</span></p>
+  <p>Picking up a card should feel like picking up a real one. The first version snapped the card straight to the mouse, which looked jittery whenever the camera moved.</p>
+  <h2>The fix</h2>
+  <p>The drag now casts a ray from the camera onto an invisible plane just above the table, and the card eases toward that point each frame instead of jumping to it.</p>
+  <h2>What's next</h2>
+  <p>Stacking, flipping, and a hand area that fans your cards out.</p>
+  <a class="back" href="devlog.html">Back to the devlog</a>
+</main>
+<footer><div class="wrap">© 2026 Eradok Games</div></footer>
+</body></html>
