@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · Eradok Games</title>
+<meta name="description" content="Games and tools by Eradok, made in Godot 4.">
+<meta property="og:title" content="Projects · Eradok Games">
+<meta property="og:description" content="Games and tools by Eradok, made in Godot 4.">
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><i></i><b>ERADOK<span>.</span>GAMES</b></a>
+  <nav><a href="index.html">Home</a><a href="projects.html" class="on">Projects</a><a href="index.html#store">Store</a><a href="devlog.html">Devlog</a><a href="about.html">About</a><a class="tea" href="teashop.html">3D Tea Shop</a><a class="cta" href="support.html">Support me</a><button class="theme" aria-label="Switch light or dark"></button></nav>
+</div></header>
+<main class="wrap">
+  <h1>Projects</h1>
+  <p class="meta">Everything I've made or am making. Games first, then tools for other Godot developers.</p>
+  <div class="tabs" data-for="#all"><button class="on" data-filter="all">All</button><button data-filter="game">Games</button><button data-filter="live">Playable now</button><button data-filter="wip">In development</button><button data-filter="tool">Tools</button></div>
+  <div class="grid" id="all">
+      <div class="card" data-kind="game live">
+        <a class="thumb art-chess" href="game-chess.html"><span>Board Fights Back</span></a>
+        <div class="body">
+          <div><span class="chip live">Playable</span><span class="chip">3D</span><span class="chip">Strategy</span><span class="chip">Online</span></div>
+          <h3>Chess, but the Board Fights Back</h3>
+          <p>Chess where your pieces need orders, a little runner sprints around the table to shop and brief them, and a tower defense mode throws waves of hollows at your King.</p>
+          <a class="btn small" href="game-chess.html">See the game</a>
+        </div>
+      </div>
+      <div class="card" data-kind="game wip">
+        <a class="thumb art-infect" href="game-infection.html"><span>Infection</span></a>
+        <div class="body">
+          <div><span class="chip wip">In development</span><span class="chip">3D</span><span class="chip">Simulation</span></div>
+          <h3>Infection: The Green Caldera</h3>
+          <p>Play as a virus spreading organ by organ through a living jungle, or lead an animal herd trying to survive the outbreak.</p>
+          <a class="btn small" href="game-infection.html">See the game</a>
+        </div>
+      </div>
+      <div class="card" data-kind="game wip">
+        <a class="thumb art-cards" href="game-cards.html"><span>Card Table</span></a>
+        <div class="body">
+          <div><span class="chip wip">In development</span><span class="chip">3D</span><span class="chip">Cards</span></div>
+          <h3>Card Table</h3>
+          <p>Pick up and drag real 3D cards around a table, with a standard deck and a full tarot deck.</p>
+          <a class="btn small" href="game-cards.html">See the game</a>
+        </div>
+      </div>
+      <div class="card" data-kind="tool">
+        <a class="thumb art-owdb" href="tool-owdb.html"><span>Open World Database</span></a>
+        <div class="body">
+          <div><span class="chip">Godot addon</span><span class="chip">C#</span><span class="chip">Multiplayer</span></div>
+          <h3>Open World Database</h3>
+          <p>A Godot addon that streams huge open worlds in chunks around the player, with optional multiplayer sync.</p>
+          <a class="btn small" href="tool-owdb.html">See the addon</a>
+        </div>
+      </div>
+      <div class="card" data-kind="game wip">
+        <a class="thumb art-voxel" href="game-voxel.html"><span>Voxel World</span></a>
+        <div class="body">
+          <div><span class="chip wip">Prototype</span><span class="chip">Procedural</span></div>
+          <h3>Voxel World</h3>
+          <p>Endless procedural voxel terrain with lakes that fill themselves.</p>
+          <a class="btn small ghost" href="game-voxel.html">See the project</a>
+        </div>
+      </div>
+  </div>
+</main>
+<footer><div class="wrap">
+  <span>© <span id="year">2026</span> Eradok Games · Made with Godot</span>
+  <span><a href="projects.html">Projects</a> · <a href="support.html">Support</a> · <a data-link="itch">itch.io</a> · <a data-link="github">GitHub</a></span>
+</div></footer>
+</body>
+</html>

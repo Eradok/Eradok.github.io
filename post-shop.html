@@ -1,10 +1,23 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shop Phase Devlog</title><link rel="stylesheet" href="style.css"></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Phase Devlog · Eradok Games</title>
+<meta name="description" content="Indie games and tools made in Godot by Eradok.">
+<meta property="og:title" content="Shop Phase Devlog · Eradok Games">
+<meta property="og:description" content="Indie games and tools made in Godot by Eradok.">
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
+</head>
 <body>
-<header class="top"><a class="logo" href="index.html">ERADOK<span>.</span>GAMES</a><nav><a href="index.html#games">Games</a><a href="index.html#store">Store</a><a href="devlog.html">Devlog</a><a href="about.html">About</a><a href="teashop.html">3D Tea Shop</a></nav></header>
-<main class="wrap">
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><i></i><b>ERADOK<span>.</span>GAMES</b></a>
+  <nav><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="index.html#store">Store</a><a href="devlog.html" class="on">Devlog</a><a href="about.html">About</a><a class="tea" href="teashop.html">3D Tea Shop</a><a class="cta" href="support.html">Support me</a><button class="theme" aria-label="Switch light or dark"></button></nav>
+</div></header>
+<main class="wrap narrow">
   <h1>Adding a shop phase to the chess game</h1>
-  <p class="meta">December 2026 · <a href="game-chess.html">Chess Arena</a></p>
+  <p class="meta">December 2026 · <a href="game-chess.html">Chess</a></p>
   <p><span class="ph">[Draft post: replace with your own words.]</span></p>
   <p>Before each match, both players get coins to spend on pieces. The shop needed to work the same way for both players over the network, so every purchase goes through the host before it shows up on the board.</p>
   <h2>What I changed</h2>
@@ -12,6 +25,9 @@
   <h2>What's next</h2>
   <p>Balancing prices so no single piece dominates, and letting the bot shop for itself.</p>
   <a class="back" href="devlog.html">Back to the devlog</a>
-</main>
-<footer><div class="wrap">© 2026 Eradok Games</div></footer>
-</body></html>
+</main><footer><div class="wrap">
+  <span>© <span id="year">2026</span> Eradok Games · Made with Godot</span>
+  <span><a href="projects.html">Projects</a> · <a href="support.html">Support</a> · <a data-link="itch">itch.io</a> · <a data-link="github">GitHub</a></span>
+</div></footer>
+</body>
+</html>
