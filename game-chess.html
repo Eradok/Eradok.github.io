@@ -1,27 +1,55 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chess Arena</title><link rel="stylesheet" href="style.css"></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess, but the Board Fights Back · Eradok Games</title>
+<meta name="description" content="Chess where pieces need orders, a runner does the legwork, and a tower defense mode attacks your King.">
+<meta property="og:title" content="Chess, but the Board Fights Back · Eradok Games">
+<meta property="og:description" content="Chess where pieces need orders, a runner does the legwork, and a tower defense mode attacks your King.">
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
+</head>
 <body>
-<header class="top"><a class="logo" href="index.html">ERADOK<span>.</span>GAMES</a><nav><a href="index.html#games">Games</a><a href="index.html#store">Store</a><a href="devlog.html">Devlog</a><a href="about.html">About</a><a href="teashop.html">3D Tea Shop</a></nav></header>
-<main class="wrap">
-  <div class="hero" style="background:linear-gradient(135deg,#3b2f6b,#8a4fd1)">Chess Arena</div>
-  <div><span class="chip">Multiplayer</span><span class="chip">Strategy</span><span class="chip">Godot 4</span></div>
-  <h1>Chess Arena</h1>
-  <p class="meta">A chess-style board battler where you build your own army.</p>
-  <a class="btn" href="#">Play on itch.io <span class="ph">[link]</span></a>
-  <a class="btn ghost" href="#">Buy Supporter Edition <span class="ph">[link]</span></a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><i></i><b>ERADOK<span>.</span>GAMES</b></a>
+  <nav><a href="index.html">Home</a><a href="projects.html" class="on">Projects</a><a href="index.html#store">Store</a><a href="devlog.html">Devlog</a><a href="about.html">About</a><a class="tea" href="teashop.html">3D Tea Shop</a><a class="cta" href="support.html">Support me</a><button class="theme" aria-label="Switch light or dark"></button></nav>
+</div></header>
+<main class="wrap narrow">
+  <div class="banner art-chess-hero"><span>Chess, but the Board Fights Back</span></div>
+  <div><span class="chip live">Playable</span><span class="chip">3D</span><span class="chip">Strategy</span><span class="chip">Tower defense</span><span class="chip">Online and local</span><span class="chip">Godot 4</span></div>
+  <h1>Chess, but the Board Fights Back</h1>
+  <p class="meta">Chess where your pieces need orders, a little runner does the legwork, and the board itself can turn against you.</p>
+  <a class="btn" data-link="itch_chess"><span data-soon="Coming soon to itch.io">Play on itch.io</span></a>
+  <a class="btn ghost" href="support.html">Support development</a>
+
   <h2>About the game</h2>
-  <p>Spend coins in the shop between rounds, place your pieces on the board, and take them into a match against a friend online or the built-in bot. Every piece has its own movement, so no two armies play the same.</p>
+  <p>Everything in this game is something on the table you can touch. There are almost no menus. You play chess, but your pieces can only move if they can see a chain of friends back to your King or Queen. Cut a piece off and it freezes until your runner, a tiny character who sprints around the table in real time, runs over and briefs it.</p>
+  <p>Your runner also shops for upgrades, carries turrets onto the board, climbs a floating parkour course for coins and weapons, and shoots at the other player's runner. Capture the enemy King to win, or win by Glory with a champion.</p>
+  <p>When you want something different, step through the rift into <strong>Hollow Siege</strong>: a real-time tower defense mode where waves of hollows crawl out of the board's edges and march on your King, and every piece fights on its own using its chess moves.</p>
+
   <h2>Features</h2>
-  <ul>
-    <li>Online multiplayer with a lobby</li>
-    <li>Shop phase to build your army</li>
-    <li>Board builder for custom layouts</li>
-    <li>A bot to practice against</li>
+  <ul class="features">
+    <li><b>Command chains</b>Pieces need a line of sight back to a commander before they can move.</li>
+    <li><b>Your runner</b>A real-time character for shopping, briefing, parkour and shooting.</li>
+    <li><b>Shop and market</b>Upgrades, promotions, gear, turrets, elements, land plots and recruits.</li>
+    <li><b>Elements</b>A type chart for captures: super effective pays bonus points, resisted bounces back.</li>
+    <li><b>Hollow Siege</b>Real-time tower defense, solo, co-op or versus.</li>
+    <li><b>Board workshop</b>Build your own boards with ramps, terrain and odd shapes.</li>
+    <li><b>Play your way</b>Hotseat, against a bot, over LAN or online.</li>
+    <li><b>Secrets</b>Sealed buildings with puzzles hide relics around the table.</li>
+    <li><b>Rules scroll</b>Change almost any rule, from sight range to promotion.</li>
+    <li><b>Touch and gamepad</b>Full touch controls with a layout editor, plus rebindable keys.</li>
   </ul>
+
   <h2>Screenshots</h2>
-  <div class="shots"><div class="shot">Screenshot 1</div><div class="shot">Screenshot 2</div><div class="shot">Screenshot 3</div></div>
-  <div class="box"><strong>Platforms:</strong> Windows, Web <span class="ph">[edit]</span><br><strong>Status:</strong> In development <span class="ph">[edit]</span></div>
-  <a class="back" href="index.html#games">Back to all games</a>
+  <div class="shots"><div class="shot">Screenshot coming soon</div><div class="shot">Screenshot coming soon</div><div class="shot">Screenshot coming soon</div></div>
+  <div class="facts"><div><b>Platforms</b>Windows</div><div><b>Players</b>1 to 2</div><div><b>Status</b>Playable</div><div><b>Engine</b>Godot 4.7</div></div>
+  <a class="back" href="projects.html">Back to all projects</a>
 </main>
-<footer><div class="wrap">© 2026 Eradok Games</div></footer>
-</body></html>
+<footer><div class="wrap">
+  <span>© <span id="year">2026</span> Eradok Games · Made with Godot</span>
+  <span><a href="projects.html">Projects</a> · <a href="support.html">Support</a> · <a data-link="itch">itch.io</a> · <a data-link="github">GitHub</a></span>
+</div></footer>
+</body>
+</html>
